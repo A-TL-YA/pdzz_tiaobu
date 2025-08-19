@@ -1,0 +1,285 @@
+
+ 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物调步计算器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            background-color: #f5f5f5;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .instructions {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        select, button {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 10px 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .mode-options {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .hidden {
+            display: none;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+        .example {
+            font-style: italic;
+            color: #666;
+            margin: 5px 0;
+        }
+        .credits {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>派对制造调步计算器</h1>
+        
+        <div class="instructions">
+            <p>若对齐时宠物朝向待调结构，x为对其所在格子同向的格子数</p>
+            <p>若对齐时宠物背向待调结构，x为对其所在格子反向的格子数</p>
+        </div>
+
+        <form id="calculatorForm">
+            <div class="form-group">
+                <label for="xValue">请输入格子数x的值:</label>
+                <input type="number" id="xValue" step="any" required>
+            </div>
+
+            <div class="form-group">
+                <label for="qValue">输入类型q的值:</label>
+                <div class="example">攀:0.0552, 蹭/贴:0.3553, 存档:0.9352, 出生点:0.9462, 双人存档(向右):0.5942(向左):0.3542</div>
+                <input type="number" id="qValue" step="any" required>
+            </div>
+
+            <div class="form-group">
+                <label>请选择t的范围形式:</label>
+                <div class="example">
+		    <p>下落五格木板t < 0.061</p>
+		    <p>落单踩0.83 < t < 0.99</p>
+		    <p>极限大跳0.15 < t < 0.22</p>
+		    <p>向左走地刺t < 0.237</p>
+		    <p>大落单踩0.069 < t < 0.357</p>
+		</div>
+                <select id="modeSelect" required>
+                    <option value="">--请选择t的取值范围--</option>
+                    <option value="1">1. 双侧范围(t在 (a , b) 之间)</option>
+                    <option value="2">2. 单侧范围(t > c 或 t < c)</option>
+                </select>
+            </div>
+
+            <!-- 双侧范围选项 -->
+            <div id="mode1Options" class="mode-options hidden">
+                <div class="form-group">
+                    <label for="tMin">请输入 t 的最小值(a):</label>
+                    <input type="number" id="tMin" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="tMax">请输入 t 的最大值(b):</label>
+                    <input type="number" id="tMax" step="any">
+                </div>
+            </div>
+
+            <!-- 单侧范围选项 -->
+            <div id="mode2Options" class="mode-options hidden">
+                <div class="form-group">
+                    <label for="tLimit">请输入t的临界值(c):</label>
+                    <input type="number" id="tLimit" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="directionSelect">请选择单侧方向:</label>
+                    <select id="directionSelect">
+                        <option value="">--请选择方向--</option>
+                        <option value=">">t > c</option>
+                        <option value="<">t < c</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" onclick="calculate()">计算</button>
+        </form>
+
+        <div id="results"></div>
+
+        <div class="instructions">
+            <p>m和n的正负其实由宠物对齐时的方向决定，m为正数时，宠物面朝哪边就往哪调，举个例子:</p>
+            <p>m为2，宠物面朝右边，则m的意思就是2右，宠物面朝左边，m的意思就是2左。n同理</p>
+        </div>
+
+        <div class="credits">
+            <h3>感谢名单</h3>
+            <p>感谢地图名单: jqgi6, huyh7, jfkps</p>
+            <p>感谢人员名单: 生返, 1648, 不屈平克, hl2m</p>
+            <p>感谢地图:</p>
+            <ul>
+                <li>jqgi6 调步入门--生返 : 新公式新数据</li>
+                <li>huyh7 验证攀,档数据</li>
+                <li>jfkps --不屈平克 : 古早公式,成功发现新公式一处数据错误</li>
+                <li>ju9i7 初闻分界线</li>
+                <li>jub69 派对误差学1.0--苏上勋 : 34格配平法(11,-4)</li>
+                <li>juitb 调步新说--苏上勋 : 新的数据</li>
+                <li>jfv9o</li>
+                <li>junqi 庆2000天--完美还原--苏上勋 : 误差线完美还原</li>
+                <li>huyuc 非满速调步</li>
+                <li>jux6h 派对误差学3.0--苏上勋 : 误差线的分布为两条相距约41格</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 显示对应模式的选项
+        document.getElementById('modeSelect').addEventListener('change', function() {
+            const mode = this.value;
+            document.getElementById('mode1Options').classList.add('hidden');
+            document.getElementById('mode2Options').classList.add('hidden');
+            
+            if (mode === '1') {
+                document.getElementById('mode1Options').classList.remove('hidden');
+            } else if (mode === '2') {
+                document.getElementById('mode2Options').classList.remove('hidden');
+            }
+        });
+
+        // 获取有效的浮点数
+        function getValidNumber(value, fieldName) {
+            const num = parseFloat(value);
+            if (isNaN(num)) {
+                alert(`输入无效，${fieldName}请输入一个数字!`);
+                return null;
+            }
+            return num;
+        }
+
+        // 计算函数
+        function calculate() {
+            // 获取基础参数
+            const x = getValidNumber(document.getElementById('xValue').value, '格子数x');
+            const q = getValidNumber(document.getElementById('qValue').value, '类型q');
+            const mode = document.getElementById('modeSelect').value;
+
+            if (x === null || q === null || !mode) {
+                return;
+            }
+
+            let tMin, tMax, tLimit, direction;
+            let valid = true;
+
+            // 根据模式获取参数
+            if (mode === '1') {
+                tMin = getValidNumber(document.getElementById('tMin').value, 't的最小值(a)');
+                tMax = getValidNumber(document.getElementById('tMax').value, 't的最大值(b)');
+                
+                if (tMin === null || tMax === null) valid = false;
+                if (tMin > tMax) {
+                    alert('最小值不能大于最大值，请重新输入!');
+                    valid = false;
+                }
+            } else if (mode === '2') {
+                tLimit = getValidNumber(document.getElementById('tLimit').value, 't的临界值(c)');
+                direction = document.getElementById('directionSelect').value;
+                
+                if (tLimit === null || !direction) {
+                    alert('请完善单侧范围的参数!');
+                    valid = false;
+                }
+            }
+
+            if (!valid) return;
+
+            // 计算符合条件的(m, n)
+            const results = [];
+            for (let m = -10; m < 10; m++) {
+                for (let n = -10; n < 10; n++) {
+                    const delta = x / 0.085 + 0.192 * m + 0.528 * n + q;
+                    let t = delta % 1;
+                    // 处理负数取模问题
+                    if (t < 0) t += 1;
+
+                    // 检查是否符合条件
+                    let符合条件 = false;
+                    if (mode === '1') {
+                        符合条件 = t >= tMin && t <= tMax;
+                    } else if (mode === '2') {
+                        符合条件 = (direction === '>' && t > tLimit) || (direction === '<' && t < tLimit);
+                    }
+
+                    if (符合条件) {
+                        results.push(`(${m}, ${n})`);
+                    }
+                }
+            }
+
+            // 显示结果
+            const resultsDiv = document.getElementById('results');
+            if (results.length > 0) {
+                resultsDiv.innerHTML = `
+                    <h2>计算结果</h2>
+                    <p>符合条件的(m,n)列表，m>0为向右，n>0为左-右: </p>
+                    <p>${results.join(', ')}</p>
+                `;
+            } else {
+                resultsDiv.innerHTML = `<h2>计算结果</h2><p>没有找到符合条件的(m, n)组合。</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
